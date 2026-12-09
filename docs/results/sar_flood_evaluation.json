@@ -1,0 +1,30 @@
+{
+ "dataset": "CropDamage-Bench v1 (CC-BY-4.0), doi:10.57967/hf/12035",
+ "label_caveat": "Flood labels come from GFM (a Sentinel-1 product): partly circular for a SAR rule.",
+ "tiles": {
+  "flooded_with_s1": 152,
+  "burnt_with_s1": 242
+ },
+ "flood_events": {
+  "val": 78,
+  "test": 64
+ },
+ "selected_on_val": {
+  "vv_drop_db": 1.0,
+  "post_vv_max_db": -15.0
+ },
+ "sar_rule_on_flood_test": {
+  "precision": 0.794,
+  "recall": 0.596,
+  "f1": 0.681,
+  "iou": 0.516
+ },
+ "ndvi_rule_on_flood_test": {
+  "precision": 0.394,
+  "recall": 0.222,
+  "f1": 0.284,
+  "iou": 0.165
+ },
+ "flood_test_pixels": 3132062,
+ "burnt_tiles_false_flood_rate": 0.224
+}

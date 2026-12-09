@@ -1,0 +1,37 @@
+{
+ "dataset": "CropDamage-Bench v1 (CC-BY-4.0), doi:10.57967/hf/12035",
+ "chips": {
+  "burnt": 248,
+  "flooded": 79
+ },
+ "burnt_events": {
+  "val": 112,
+  "test": 110
+ },
+ "label_caveat": "Burn labels come from MODIS burned-area/dNBR products: partly circular for a dNBR rule.",
+ "burnt_test_pixels": 12288734,
+ "share_of_burnt_label_on_pre_vegetated_pixels": 0.652,
+ "ndvi_rule_on_burnt_test": {
+  "precision": 0.685,
+  "recall": 0.49,
+  "f1": 0.572,
+  "iou": 0.4
+ },
+ "dnbr_threshold_selected_on_val": 0.1,
+ "dnbr_on_burnt_test": {
+  "precision": 0.695,
+  "recall": 0.886,
+  "f1": 0.779,
+  "iou": 0.638
+ },
+ "dnbr_with_water_guard_threshold": 0.1,
+ "dnbr_with_water_guard_on_burnt_test": {
+  "precision": 0.695,
+  "recall": 0.885,
+  "f1": 0.779,
+  "iou": 0.638
+ },
+ "flood_false_burn_rate": 0.2021,
+ "flood_false_burn_rate_with_water_guard": 0.1535,
+ "flooded_pixels": 11569391
+}

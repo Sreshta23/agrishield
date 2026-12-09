@@ -1,0 +1,44 @@
+# Secrets — never commit real environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Local data (embedded PostgreSQL, local object store, model weights)
+.local/
+backend/.local/
+*.tif
+*.tiff
+*.pt
+*.pth
+!backend/tests/fixtures/**/*.tif
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# TypeScript incremental build state
+*.tsbuildinfo
+# Earth Engine service-account key (deploy secret)
+.gee-key.json
+*.joblib
+*.pt

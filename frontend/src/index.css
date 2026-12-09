@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "@fontsource-variable/schibsted-grotesk";
+
+/*
+  AgriShield design tokens.
+  sage  – cool green-grey neutrals ("rice paper" canvas, white surfaces, forest ink)
+  paddy – the primary green of healthy crop
+  wheat – ripe-grain accent, used sparingly
+  Red / orange / amber stay Tailwind defaults and are reserved for damage and warnings.
+  No blue or purple in the interface chrome.
+*/
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-sage-50: #f4f6f2;
+  --color-sage-100: #ecefe9;
+  --color-sage-200: #e1e6dd;
+  --color-sage-300: #c9d1c4;
+  --color-sage-400: #a2ad9d;
+  --color-sage-500: #7b8776;
+  --color-sage-600: #5b6a60;
+  --color-sage-700: #435048;
+  --color-sage-800: #2d3831;
+  --color-sage-900: #1b261f;
+  --color-sage-950: #14261c;
+
+  --color-paddy-50: #edf7f0;
+  --color-paddy-100: #d5eedc;
+  --color-paddy-200: #aeddbd;
+  --color-paddy-300: #7dc596;
+  --color-paddy-400: #4ca96f;
+  --color-paddy-500: #2e8d53;
+  --color-paddy-600: #217343;
+  --color-paddy-700: #1c5c38;
+  --color-paddy-800: #194a2f;
+  --color-paddy-900: #153d28;
+  --color-paddy-950: #0a2216;
+
+  --color-wheat-50: #fbf7ec;
+  --color-wheat-100: #f5ebcf;
+  --color-wheat-200: #ebd59e;
+  --color-wheat-300: #dfbb68;
+  --color-wheat-400: #d4a443;
+  --color-wheat-500: #c08a2c;
+  --color-wheat-600: #a46d22;
+  --color-wheat-700: #84531f;
+  --color-wheat-800: #6d4420;
+  --color-wheat-900: #5c391f;
+
+  --shadow-soft: 0 1px 2px rgb(20 38 28 / 0.04), 0 1px 1px rgb(20 38 28 / 0.03);
+  --shadow-lift: 0 24px 48px -24px rgb(20 38 28 / 0.28), 0 2px 6px rgb(20 38 28 / 0.06);
+}
+
+/* Tailwind v4 borders default to currentColor; keep unlabelled borders on the neutral line colour */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-sage-200);
+  }
+}
+
+:root {
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background: var(--color-sage-50);
+  color: var(--color-sage-950);
+}
+:focus-visible {
+  outline: 2px solid var(--color-paddy-600);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+::selection {
+  background: var(--color-paddy-100);
+}
+.num {
+  font-variant-numeric: lining-nums;
+}
+
+/* Leaflet: same type and softer chrome */
+.leaflet-container {
+  font: inherit;
+  background: var(--color-sage-100);
+}
+.leaflet-bar a {
+  color: var(--color-sage-900);
+}
+
+/* Login: one satellite pass over the Sentinel-2 tile, then the damage colours appear */
+@keyframes scan-pass {
+  from {
+    top: -2%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  to {
+    top: 102%;
+    opacity: 0;
+  }
+}
+@keyframes reveal-damage {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: var(--reveal-to, 1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-line {
+    animation: scan-pass 2.6s cubic-bezier(0.45, 0, 0.2, 1) 0.3s both;
+  }
+  .damage-reveal {
+    animation: reveal-damage 0.6s ease-out 1.6s both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-line {
+    display: none;
+  }
+}

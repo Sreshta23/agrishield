@@ -1,0 +1,74 @@
+{
+ "chip": "MC202561930641_r0054_c0103",
+ "event": "fire",
+ "scenes": {
+  "pre": "COPERNICUS/S2_SR_HARMONIZED/20250426T053639_20250426T054131_T43SDR",
+  "post": "COPERNICUS/S2_SR_HARMONIZED/20250516T053639_20250516T054158_T43SDR"
+ },
+ "scored_cropland_ha": 2470.6,
+ "observed_fraction": 1.0,
+ "ndvi_rule_vs_label": {
+  "precision": 0.932,
+  "recall": 0.035,
+  "f1": 0.068,
+  "iou": 0.035,
+  "predicted_ha": 85.01,
+  "label_ha": 2240.76
+ },
+ "burn_any_vs_label": {
+  "precision": 0.92,
+  "recall": 0.962,
+  "f1": 0.94,
+  "iou": 0.887,
+  "predicted_ha": 2343.4,
+  "label_ha": 2240.76
+ },
+ "burn_standing_crop_vs_label": {
+  "precision": 0.9,
+  "recall": 0.062,
+  "f1": 0.116,
+  "iou": 0.061,
+  "predicted_ha": 153.88,
+  "label_ha": 2240.76
+ },
+ "burn_metrics": {
+  "status": "ok",
+  "method": "dNBR (Sentinel-2 B08/B12) with water guard",
+  "dnbr_threshold": 0.1,
+  "burnt_area_m2": 24046900.0,
+  "burnt_standing_crop_m2": 1855500.0,
+  "burnt_residue_m2": 22191400.0,
+  "burnt_fraction_of_observed": 0.9156,
+  "mean_dnbr_observed": 0.2636,
+  "mean_dnbr_burnt": 0.2849,
+  "interpretation": "Burnt standing crop counts as crop loss. Burnt residue (pre-event NDVI below 0.35) usually means a field burnt after harvest and is not standing-crop loss."
+ },
+ "claim_verification": {
+  "truthful (label area and band)": {
+   "claimed_ha": 2240.8,
+   "claimed_level": "severe",
+   "verdict": "major_inconsistency",
+   "risk_score": 85,
+   "findings": [
+    "claimed_area_above_satellite_range",
+    "claimed_severity_above_satellite",
+    "burn_mostly_residue"
+   ]
+  },
+  "inflated (90% of field, severe)": {
+   "claimed_ha": 2367.4,
+   "claimed_level": "severe",
+   "verdict": "major_inconsistency",
+   "risk_score": 85,
+   "findings": [
+    "claimed_area_above_satellite_range",
+    "claimed_severity_above_satellite",
+    "burn_mostly_residue"
+   ]
+  }
+ },
+ "satellite": {
+  "affected_ha": 91.1,
+  "severity": "none"
+ }
+}

@@ -1,0 +1,109 @@
+# Render Blueprint for the AgriShield AI public demo (APP_ENV=demo), free plan, Singapore (closest to Supabase Mumbai).
+# Secrets are NOT here: values marked sync: false are pasted in the Render dashboard ("Add from .env"), and the
+# Earth Engine key is a Secret File named gee-key.json. See docs/18_deployment_and_handoff.md.
+services:
+  - type: web
+    name: agrishield-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: >-
+      pip install --upgrade uv &&
+      uv sync --frozen --no-dev --extra server &&
+      uv run --no-sync python scripts/model_files.py fetch models
+    startCommand: uv run --no-sync gunicorn -c gunicorn.conf.py 'agrishield:create_app()'
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: UV_LINK_MODE
+        value: copy
+      - key: APP_ENV
+        value: demo
+      - key: LOG_LEVEL
+        value: INFO
+      - key: RUN_EMBEDDED_WORKER
+        value: "true"
+      - key: AUTH_DEV_LOGIN_ENABLED
+        value: "true"
+      - key: AUTH_DEV_SIGNING_SECRET
+        generateValue: true
+      - key: DB_POOLER_MODE
+        value: session
+      - key: DB_POOL_PRE_PING
+        value: "false"
+      - key: DB_POOL_RECYCLE_SECONDS
+        value: "240"
+      - key: DB_POOL_IDLE_PING_SECONDS
+        value: "30"
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_MAX_OVERFLOW
+        value: "10"
+      - key: DB_POOL_TIMEOUT_SECONDS
+        value: "15"
+      - key: TRUSTED_PROXY_COUNT
+        value: "1"
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: IMAGERY_PROVIDER
+        value: earthengine
+      - key: GEE_SERVICE_ACCOUNT_KEY
+        value: /etc/secrets/gee-key.json
+      - key: RF_SEVERITY_MODEL
+        value: models/rf-v1/rf_severity.joblib
+      - key: RF_SEVERITY_REPORT
+        value: models/rf-v1/evaluation_report.json
+      - key: ML_PREVIEW_REPORT
+        value: models/unet-ssl4eo-v1/evaluation_report.json
+      # Pasted from backend/.env.render (git-ignored), never committed:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: AUTH_JWT_ISSUER
+        sync: false
+      - key: AUTH_JWKS_URL
+        sync: false
+      - key: GEE_PROJECT
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: PUBLIC_API_BASE_URL
+        sync: false
+      - key: ML_PREVIEW_REMOTE_URL
+        sync: false
+
+  - type: web
+    name: agrishield
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build && npm run check:bundle-secrets
+    staticPublishPath: dist
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+    routes:
+      # Same-origin API: the website keeps calling /api, Render proxies it to the API service.
+      - type: rewrite
+        source: /api/*
+        destination: https://agrishield-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Public values (the anon key is designed to be public; RLS protects the data).
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
