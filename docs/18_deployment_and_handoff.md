@@ -1,6 +1,6 @@
 # 18 — Release, Deployment and Handoff
 
-**Nothing has been deployed.** No accounts were created and no costs were incurred. Every production resource is owned and approved by the client: Supabase organisation and project, storage, compute, domain, billing, secret manager and monitoring. Verify current Supabase plan limits, pricing and pooler connection caps with the client before sizing.
+**A public demo is deployed (see below); nothing is deployed for production.** No accounts were created and no costs were incurred. Every production resource is owned and approved by the client: Supabase organisation and project, storage, compute, domain, billing, secret manager and monitoring. Verify current Supabase plan limits, pricing and pooler connection caps with the client before sizing.
 
 ## Environments
 
@@ -49,6 +49,8 @@ Staging gets restored copies only after PII review.
 
 Chosen by the project owner on 2026-12-09 so that viva judges can use the system at no cost and without a card.
 It is a demonstration deployment, not a production one.
+
+**Live (2026-12-09):** website https://agrishield-795i.onrender.com, API https://agrishield-api-fjnj.onrender.com (`/healthz`, `/readyz`), U-Net Space `chithalurihemanth972/agrishield-unet`. End-to-end check on the live site: a Shikarpur flood claim ran the baseline, Random Forest, OpenCV zones, dNBR, Sentinel-1 flood layer and the U-Net preview (via the Space) in about 46 s.
 
 **What `APP_ENV=demo` means** (`config.py`, tests in `tests/test_unit_demo_env.py`):
 - Hardened like production: database URLs must use `sslmode=require`; CORS is an explicit allowlist; object storage
