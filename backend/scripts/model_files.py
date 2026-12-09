@@ -39,16 +39,21 @@ def _headers(key: str) -> dict[str, str]:
 
 def fetch(dest: Path, base_url: str, key: str) -> list[Path]:
     """Download every model file and check the RF bundle against its report's bundle_sha256."""
+    base_url, key = base_url.strip().rstrip("/"), key.strip()  # dashboard pastes can end in a newline
     out = []
     for name in FILES:
         target = dest / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        url = f"{base_url.rstrip('/')}/storage/v1/object/{BUCKET}/{PREFIX}/{name}"
-        with requests.get(url, headers=_headers(key), stream=True, timeout=120) as r:
-            r.raise_for_status()
-            with target.open("wb") as f:
-                for chunk in r.iter_content(1 << 20):
-                    f.write(chunk)
+        url = f"{base_url}/storage/v1/object/{BUCKET}/{PREFIX}/{name}"
+        try:
+            with requests.get(url, headers=_headers(key), stream=True, timeout=120) as r:
+                if r.status_code != 200:
+                    raise SystemExit(f"could not fetch {name}: HTTP {r.status_code}")
+                with target.open("wb") as f:
+                    for chunk in r.iter_content(1 << 20):
+                        f.write(chunk)
+        except requests.RequestException as exc:  # never let requests echo the key in a build log
+            raise SystemExit(f"could not fetch {name}: {type(exc).__name__}") from None
         out.append(target)
     report = json.loads((dest / "rf-v1/evaluation_report.json").read_text(encoding="utf-8"))
     if _sha256(dest / "rf-v1/rf_severity.joblib") != report.get("bundle_sha256"):

@@ -8,8 +8,8 @@ import type { AccessRole, Me, Membership, Role } from "../api/types";
 //  * Local development login (API exposes /dev/login only when AUTH_DEV_LOGIN_ENABLED=true outside production).
 // Dev tokens are kept in sessionStorage (cleared when the tab closes), never localStorage.
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || undefined;
+const SUPABASE_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || undefined; // dashboard pastes may end in a newline
 export const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 const DEV_TOKEN_KEY = "agrishield.devToken";
 const ORG_KEY = "agrishield.org";

@@ -96,3 +96,16 @@ def test_demo_uses_unapproved_rf_model(monkeypatch):
     assert isinstance(get_severity_model(s), Unapproved)
     prod = dataclasses.replace(s, app_env="production", dev_login_enabled=False)
     assert get_severity_model(prod) is None  # production still needs an approved report
+
+
+def test_pasted_values_with_trailing_newlines_are_trimmed():
+    """Dashboard pastes often carry a trailing newline; it must never reach an HTTP header or a URL."""
+    s = load_settings(
+        {
+            **DEMO,
+            "SUPABASE_URL": " https://ref.supabase.co\n",
+            "SUPABASE_SERVICE_ROLE_KEY": "service-key\r\n",
+        }
+    )
+    assert s.supabase_url == "https://ref.supabase.co"
+    assert s.supabase_service_role_key == "service-key"

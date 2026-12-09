@@ -97,7 +97,7 @@ services:
       # Same-origin API: the website keeps calling /api, Render proxies it to the API service.
       - type: rewrite
         source: /api/*
-        destination: https://agrishield-api.onrender.com/api/*
+        destination: https://agrishield-api-fjnj.onrender.com/api/*  # the API service URL Render assigned
       - type: rewrite
         source: /*
         destination: /index.html

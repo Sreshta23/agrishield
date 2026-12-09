@@ -130,7 +130,9 @@ class Settings:
 
 
 def load_settings(env: dict[str, str] | None = None) -> Settings:
-    env = dict(os.environ if env is None else env)
+    # Values pasted into hosting dashboards often carry stray spaces or a trailing newline; a newline in a
+    # key would break HTTP headers (and requests would echo the key in its error). Trim every value once.
+    env = {k: v.strip() if isinstance(v, str) else v for k, v in (os.environ if env is None else env).items()}
     app_env = env.get("APP_ENV", "development").strip().lower()
     if app_env not in VALID_ENVS:
         raise ConfigError(f"APP_ENV must be one of {sorted(VALID_ENVS)}")
