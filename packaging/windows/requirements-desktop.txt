@@ -1,0 +1,2 @@
+# Installed only into the desktop package runtime (packaging/windows/build.ps1), not into the project environment.
+waitress==3.0.2
