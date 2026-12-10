@@ -164,12 +164,16 @@ def run_assessment_job(job_id: uuid.UUID, wid: str) -> None:
     if field is None:
         raise RuntimeError("field for assessment job not found")
     params: dict[str, Any] = job.request_params
+    # Read everything the download needs before set_stage() commits: touching an expired ORM attribute afterwards
+    # would open a transaction that stays idle for the whole Earth Engine download, and the app role's 60 s
+    # idle_in_transaction_session_timeout then kills the connection (docs/07).
+    boundary = field.boundary_geojson
     jobsvc.set_stage(job.id, "acquiring_imagery", wid, settings.job_lease_seconds)
 
     provider = get_provider(settings, params.get("fixture_scenario"))
     model = get_model(settings)
     result = compute_assessment(
-        boundary=field.boundary_geojson,
+        boundary=boundary,
         pre_window=(
             date.fromisoformat(params["pre_window"]["start"]),
             date.fromisoformat(params["pre_window"]["end"]),

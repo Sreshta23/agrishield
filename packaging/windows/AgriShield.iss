@@ -39,6 +39,13 @@ CloseApplications=yes
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"
 
+[InstallDelete]
+; Upgrades: remove the previous version's runtime, website, models and settings first, so no stale package survives.
+Type: filesandordirs; Name: "{app}\runtime"
+Type: filesandordirs; Name: "{app}\web"
+Type: filesandordirs; Name: "{app}\models"
+Type: filesandordirs; Name: "{app}\config"
+
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "AgriShield.ico"; DestDir: "{app}"; Flags: ignoreversion

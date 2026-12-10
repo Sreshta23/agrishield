@@ -77,7 +77,8 @@ Stop the Vite dev server first (both use port 5173).
 
 ## 3. How it works (additive only)
 
-No existing file of the app was changed. The desktop package adds:
+The desktop package adds the files below. The only existing file changed is `backend/agrishield/worker.py`
+(a two-line fix, approved by the developer, see "Database session timeout").
 
 | Path | Role |
 |---|---|
@@ -89,8 +90,9 @@ No existing file of the app was changed. The desktop package adds:
 **Database session timeout.** The app role has `idle_in_transaction_session_timeout = 60s` (doc 07). The job worker
 keeps a read transaction open while it downloads scenes from Earth Engine and calls the U-Net Space; from a laptop
 that can take more than 60 s, and Supabase then ended the session ("Unexpected processing error"). The desktop
-launcher therefore sets the timeout to the job lease length (600 s) on its own sessions only. The same pattern exists
-in `agrishield/worker.py` for Render; see the hand-off notes.
+worker now reads the field boundary before it commits the stage change, so no transaction is open during the
+download (`tests/test_worker_idle_transaction.py`); this also fixes Render, which shares the same job queue. As a
+second safety net the desktop launcher sets the timeout to the job lease length (600 s) on its own sessions.
 
 ## 4. Tests
 

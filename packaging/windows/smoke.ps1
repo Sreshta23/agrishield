@@ -38,6 +38,13 @@ $p = Start-Process $Setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NO
 Check "installer exit code 0" ($p.ExitCode -eq 0)
 Check "python.exe installed" (Test-Path (Join-Path $Dir "runtime\python.exe"))
 
+# Upgrade over an existing install: files of the old version (e.g. a removed package) must not survive.
+$stale = Join-Path $Dir "runtime\Lib\site-packages\stale_old_package"
+New-Item -ItemType Directory -Force $stale | Out-Null
+Set-Content (Join-Path $stale "__init__.py") "raise ImportError('old version')"
+$p2 = Start-Process $Setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/MERGETASKS=!desktopicon", "/DIR=`"$Dir`"" -Wait -PassThru
+Check "reinstall over an existing install removes old runtime files" ($p2.ExitCode -eq 0 -and -not (Test-Path $stale) -and (Test-Path (Join-Path $Dir "runtime\python.exe")))
+
 $savedPath = $env:PATH
 $env:PATH = "$env:WINDIR\System32;$env:WINDIR"
 $env:AGRISHIELD_NO_BROWSER = "1"
