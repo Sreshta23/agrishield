@@ -88,8 +88,8 @@ The desktop package adds the files below. The only existing file changed is `bac
 | `packaging/windows/` | `build.ps1`, `AgriShield.iss`, `smoke.ps1`, `requirements-desktop.txt`, icon |
 
 **Database session timeout.** The app role has `idle_in_transaction_session_timeout = 60s` (doc 07). The job worker
-keeps a read transaction open while it downloads scenes from Earth Engine and calls the U-Net Space; from a laptop
-that can take more than 60 s, and Supabase then ended the session ("Unexpected processing error"). The desktop
+kept a read transaction open while it downloads scenes from Earth Engine and calls the U-Net Space; from a laptop
+that can take more than 60 s, and Supabase then ended the session ("Unexpected processing error"). The
 worker now reads the field boundary before it commits the stage change, so no transaction is open during the
 download (`tests/test_worker_idle_transaction.py`); this also fixes Render, which shares the same job queue. As a
 second safety net the desktop launcher sets the timeout to the job lease length (600 s) on its own sessions.
