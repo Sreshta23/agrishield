@@ -21,7 +21,7 @@ import requests
 import waitress
 from dotenv import dotenv_values
 from flask import Flask
-from sqlalchemy import text
+from sqlalchemy import event, text
 
 from agrishield import create_app, embedded_worker
 from agrishield.extensions import db
@@ -96,6 +96,26 @@ def port_state(host: str, port: int) -> Literal["free", "agrishield", "other"]:
     return "other"
 
 
+def extend_idle_transaction_timeout(app: Flask) -> None:
+    """Give this app's database sessions the job lease length as idle-in-transaction timeout.
+
+    The app role has idle_in_transaction_session_timeout = 60 s (docs/07). The job worker keeps a read transaction
+    open while it downloads Sentinel scenes from Earth Engine and calls the U-Net Space; from a laptop that easily
+    takes longer than 60 s, and the database then kills the connection ("Unexpected processing error"). The
+    setting is per session, so only this desktop process is affected.
+    """
+    timeout_s = app.config["SETTINGS"].job_lease_seconds
+    with app.app_context():
+        engine = db.engine
+
+    @event.listens_for(engine, "connect")
+    def _set_timeout(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute(f"SET idle_in_transaction_session_timeout = '{int(timeout_s)}s'")
+        cursor.close()
+        dbapi_connection.commit()
+
+
 def check_database(app: Flask) -> None:
     try:
         with app.app_context():
@@ -142,6 +162,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         app = create_app()
         register_web(app, Path(os.environ["WEB_DIST_DIR"]))
+        extend_idle_transaction_timeout(app)
         print("Connecting to the database...")
         check_database(app)
     except StartupError as exc:

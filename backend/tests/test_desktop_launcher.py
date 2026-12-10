@@ -112,6 +112,7 @@ def fake(monkeypatch, tmp_path):
     monkeypatch.setattr(launcher, "create_app", lambda: object())
     monkeypatch.setattr(launcher, "register_web", lambda app, dist: None)
     monkeypatch.setattr(launcher, "check_database", lambda app: None)
+    monkeypatch.setattr(launcher, "extend_idle_transaction_timeout", lambda app: None)
     monkeypatch.setattr(launcher, "_open_browser_soon", lambda: calls.browser.append(launcher.URL))
     monkeypatch.setattr(launcher.webbrowser, "open", lambda url: calls.browser.append(url))
 
@@ -194,3 +195,21 @@ def test_main_already_running_respects_no_browser(fake, monkeypatch):
     monkeypatch.setenv("AGRISHIELD_NO_BROWSER", "1")
     assert launcher.main([]) == 0
     assert fake.browser == []
+
+
+@pytest.mark.postgres
+def test_desktop_sessions_outlive_long_imagery_downloads(pg):
+    """The app role's 60 s idle-in-transaction timeout killed jobs whose Earth Engine download took longer
+    (the worker holds a read transaction open meanwhile); desktop sessions get the job lease length instead."""
+    from sqlalchemy import text
+
+    from agrishield import create_app
+    from agrishield.extensions import db
+    from tests.conftest import base_settings
+
+    app = create_app(base_settings(pg.sqla(pg.api_uri), None, Path(".local/test-objects")))
+    launcher.extend_idle_transaction_timeout(app)
+    with app.app_context():
+        value = db.session.execute(text("SHOW idle_in_transaction_session_timeout")).scalar_one()
+        db.session.remove()
+    assert value == "10min"
