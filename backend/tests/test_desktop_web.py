@@ -113,5 +113,5 @@ def test_plain_app_unchanged(app_without_web):
 
 
 def test_missing_index_is_error(tmp_path, app_without_web):
-    with pytest.raises(ValueError, match="index.html"):
+    with pytest.raises(ValueError, match=r"index.html"):
         register_web(app_without_web, tmp_path)
