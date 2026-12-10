@@ -22,9 +22,7 @@ def draw(size: int) -> Image.Image:
     d = ImageDraw.Draw(img)
     for (col, row), colour in CELLS.items():
         x, y = col * 9.5 * scale, row * 9.5 * scale
-        d.rounded_rectangle(
-            (x, y, x + 8.5 * scale, y + 8.5 * scale), radius=max(1, 2 * scale), fill=colour
-        )
+        d.rounded_rectangle((x, y, x + 8.5 * scale, y + 8.5 * scale), radius=max(1, 2 * scale), fill=colour)
     return img
 
 
