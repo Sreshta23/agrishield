@@ -72,7 +72,7 @@ powershell -ExecutionPolicy Bypass -File packaging\windows\smoke.ps1
 
 Installs the newest installer silently into a temp folder whose path has a space and a non-ASCII letter, starts the
 app with a bare PATH, and checks: health, website, deep links, website CSP, all four demo roles offered, five
-path-traversal probes cannot read `config\agrishield.env`, a second start exits cleanly, uninstall removes the app.
+path-traversal probes cannot read `config\agrishield.env`, reinstalling over an old version leaves no stale files, a second start exits cleanly, uninstall removes the app.
 Stop the Vite dev server first (both use port 5173).
 
 ## 3. How it works (additive only)
