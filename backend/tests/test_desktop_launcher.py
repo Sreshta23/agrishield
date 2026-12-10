@@ -187,3 +187,10 @@ def test_check_database_wraps_connection_errors():
     )
     with pytest.raises(launcher.StartupError, match="Internet"):
         launcher.check_database(app)
+
+
+def test_main_already_running_respects_no_browser(fake, monkeypatch):
+    monkeypatch.setattr(launcher, "port_state", lambda host, port: "agrishield")
+    monkeypatch.setenv("AGRISHIELD_NO_BROWSER", "1")
+    assert launcher.main([]) == 0
+    assert fake.browser == []

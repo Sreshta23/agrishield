@@ -131,8 +131,9 @@ def main(argv: list[str] | None = None) -> int:
         load_desktop_env(home)
         state = port_state(HOST, PORT)
         if state == "agrishield":
-            print(f"AgriShield AI is already running. Opening {URL}")
-            webbrowser.open(URL)
+            print(f"AgriShield AI is already running at {URL}")
+            if not os.environ.get("AGRISHIELD_NO_BROWSER"):
+                webbrowser.open(URL)
             return 0
         if state == "other":
             raise StartupError(
